@@ -1,1 +1,1 @@
-Welcome to the supewishlists-backoffice wiki!
+Back office project for managing the SWL public repository, code, video series, and blog, along with anything else that comes out of the production cycle.
