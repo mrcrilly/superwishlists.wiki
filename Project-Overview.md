@@ -3,7 +3,7 @@ This page will outline what SWL is about, the problem is solves, and how it hope
 ## So what's the problem?
 - Friends and family use email to share gift wish lists - it's yucky 
 - SWL is a reaction to this use of email and its pot holes and problems
-- The emails are finite, meaning wishes get forgotten, but they could be used in future
+- The emails are fragile, meaning wishes get forgotten, but they could be used in future
 - So instead of having lists of things to buy come in via email, why not write an app?
 - And instead of trying to organise who is buying what via email, why not write an app?
 
@@ -22,3 +22,11 @@ This page will outline what SWL is about, the problem is solves, and how it hope
 ## What SWL Isn't
 - It's not a big startup idea or an effort to make millions or gain VC backing. Not even in the slightest
 - It will become a commercial, hosted product, but it's a side project, not a life's goal
+
+## The Solution
+- Develop an open-source RESTful API for managing the wish lists
+- Write an open-source CLI application for adding and managing lists, items, and so on
+- Write an open-source iOS App that can do everything(?) the CLI application can, but for end users
+- Write blog posts about each and every major tasks completion 
+- Use the blog posts as scripts to film a YouTube for a series on the topic
+- Host a commercial version of the application offering a very reasonable, cheap subscription for additional benefits 
