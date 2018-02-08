@@ -1,0 +1,1 @@
+Super Wish Lists enables the whole family to share what they most desire in a way that keeps the element of surprise alive, but allowing everyone else to plan what is to be bought from the list. You setup a list, add a few items, and invite friends and family. As they mark items as "to buy" or "bought", you're none the wisher, maintaining the mystery. 
