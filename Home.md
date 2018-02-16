@@ -1,1 +1,1 @@
-Back office project for managing the SWL public repository, code, video series, and blog, along with anything else that comes out of the production cycle.
+Welcome to the Super Wish List wiki. This wiki will be used for documenting processes, technical information such as architecture, and so on.
