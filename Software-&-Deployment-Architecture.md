@@ -43,7 +43,7 @@ There may be times when we abstract away functionality and require an interface.
 #### `gotests`
 With `gotests`, we can very quickly generate table driven unit tests for all of our functions and even receivers on structs. Combined with `moq`, it leaves virtually no excuse for not having tests in place as it outputs all the boiler plate unit testing code, only leaving you the task of refining the tests and adding in test cases.
 
-#### `aws-sdk-go
+#### `aws-sdk-go`
 This one should be somewhat obvious, really. We'll likely need to use this library for various interactions with AWS services such as DynamoDB, S3, CloudWatch Logs, etc. It will become quickly apparent whether or not we need this library.
 
 ### Dependency Management
@@ -194,6 +194,25 @@ type Invitation struct {
 }
 ```
 
-## Deployment - Serverless
-- [ ] A single `serverless.yml` file for pushing everything should be simple enough
-- [ ] Ensure it supports injecting an environment/stage name to allow for multiple deployments
+## Deployment
+The concept of deploying code is a simple one: get your product out there and live for the world to see and use. We're going to outline some basics around what we're deploying and how.
+
+### Lambda and API Gateway
+Our application is going to use AWS Lambda and API Gateway for handling the compute resources and API, respectively. Lambda is going to house our functions and each function will handle one HTTP(S) endpoint (which we defined above.) We will use API Gateway to route traffic from the public Internet to individual functions based on the URL requested. This is pretty simple to understand, but here's an ASCII diagram demonstrating the traffic flow:
+
+Client -> Internet -> API Gateway -> Lambda (-> Maybe DynamoDB, maybe some cache)
+
+To get this in place, we're going to use Serverless.
+
+### Serverless Framework
+The Serverless Framework is an excellent piece of kit. It enables us to define what our application looks like based on routes and functions, among other things, and it produces the CloudFormation required to get it setup and running. It doesn't just dump CloudFormation in our lap, however. It actually applies the CloudFormation for us, so with one command we can have a whole application up and running.
+
+In this document we won't discuss or look at specifics. Instead we will do that in another document in the wiki.
+
+#### Single File Deployment
+What we're doing here is defining a single `serverless.yml` file for deploying the entire stack. This will be helped along nicely with our code structure as discussed earlier. Each function will be compiled and placed into a sub-package, meaning all Serverless has to do pair up an API Gateway route/endpoint with a Lambda function, pass through the arguments, and we're done.
+
+With a single command, `sls deploy`, we'll have our application deployed.
+
+#### Environments
+And finally, we will make sure that the `serverless.yml` file supports us passing in an environment name, allowing each deployment to be unique and isolated. This has proven useful to me in the past when wanting to stand up multiple instances of an application for testing or for developers to use.
