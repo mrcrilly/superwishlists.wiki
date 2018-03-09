@@ -67,21 +67,25 @@ When providing URLs for the client to work with, we need to make them somewhat o
 Based on these simple CRUD (Create, Read, Update, Delete) operations, we can create endpoints along these lines:
 
 #### Account
+- '/account/'
 - `/account/create`
 - `/account/update`
 - `/account/delete`
 
 #### Wish Lists
+- '/wishlist/'
 - `/wishlist/create`
 - `/wishlist/update`
 - `/wishlist/delete`
 
 #### Wish List Items
+- '/item/'
 - `/item/create`
 - `/item/update`
 - `/item/delete`
 
 #### Friends
+- '/friend/'
 - `/friend/add`
 - `/friend/remove`
 
@@ -99,20 +103,20 @@ We're going to need models for each of the endpoints we've listed above. These m
 The design we're taking here is to define each model as a `struct{}` which complies with a particular interface to ensure certain methods are available on each model, such as being able to `Add()`, `Remove()`, and `Update()` model entries from its respective Table.
 
 #### Interface
-We're going to use an `interface` to ensure each model follows a particular pattern and behavior can be somewhat predicted.
+We're going to use an `interface` to ensure each model follows a particular pattern and offer a minimal, guaranteed API.
 
 ```go
 type DataModel interface {
-	Add() error
-	Remove() error
-	Update() error 
-	Get() error
+	Add(dbo) error
+	Remove(dbo) error
+	Update(dbo) error 
+	Get(dbo) error
 }
 ```
 
 The interface is kept simple so as not to add too much complexity to the application and allow us to change things later on. That being said, this interface will represent the contract between the business logic in sub-packages and the connection/request handlers consuming it. So a Lambda function handler can deal with the inbound request and then pass it onto a function of our choosing in the sub-package. Because the function we choose will deal with the interface, we know certain guarantees are going to be in place.
 
-This also gives us the chance to mock out the data models during tests if the need arises. 
+
 
 #### Models
 This is going to be a bigger section than above, possibly the biggest in the documentation, but it's an important one and evolve a lot over time.
@@ -156,7 +160,7 @@ type WishList struct {
 	Active      bool
 	Private     bool
 	Items       []Item
-	Friends     []Friend
+	Friends     []Fiend
 }
 ```
 
