@@ -168,9 +168,6 @@ type DBI interface {
 	Add(Profile) error
 	Delete(string) error
 	Update(Profile) error
-
-	GetFriends(string) ([]Friend, error)
-	GetWishLists(string) ([]WishList, error)
 }
 ```
 
