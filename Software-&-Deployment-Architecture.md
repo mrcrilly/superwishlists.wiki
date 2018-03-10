@@ -67,29 +67,33 @@ When providing URLs for the client to work with, we need to make them somewhat o
 Based on these simple CRUD (Create, Read, Update, Delete) operations, we can create endpoints along these lines:
 
 #### Account
-- '/account/'
+- `/account/`
 - `/account/create`
 - `/account/update`
 - `/account/delete`
+- `/account/find`
 
 #### Wish Lists
-- '/wishlist/'
+- `/wishlist/`
 - `/wishlist/create`
 - `/wishlist/update`
 - `/wishlist/delete`
+- `/wishlist/invite`
+- `/wishlist/accessible`
 
 #### Wish List Items
-- '/item/'
+- `/item/`
 - `/item/create`
 - `/item/update`
 - `/item/delete`
 
 #### Friends
-- '/friend/'
+- `/friend/`
 - `/friend/add`
 - `/friend/remove`
 
 #### Invitations
+- `/invitation/`
 - `/invitation/add`
 - `/invitation/remove`
 
@@ -102,52 +106,71 @@ We're going to need models for each of the endpoints we've listed above. These m
 
 The design we're taking here is to define each model as a `struct{}` which complies with a particular interface to ensure certain methods are available on each model, such as being able to `Add()`, `Remove()`, and `Update()` model entries from its respective Table.
 
-#### Interface
-We're going to use an `interface` to ensure each model follows a particular pattern and offer a minimal, guaranteed API.
+#### Interfaces
+We will need an interface for our database access. I have two goals in mind with regards to database access:
 
-```go
-type DataModel interface {
-	Add(dbo) error
-	Remove(dbo) error
-	Update(dbo) error 
-	Get(dbo) error
-}
-```
+1. I want to be able to push to DynamoDB today
+1. I want to be able to push to any other database tomorrow
 
-The interface is kept simple so as not to add too much complexity to the application and allow us to change things later on. That being said, this interface will represent the contract between the business logic in sub-packages and the connection/request handlers consuming it. So a Lambda function handler can deal with the inbound request and then pass it onto a function of our choosing in the sub-package. Because the function we choose will deal with the interface, we know certain guarantees are going to be in place.
+It's possible we'll expand the project to include a time series database, or some kind of interaction with a remote API. For us to be able to do this, we need to abstract the API each model uses for databases access. We can do this using an interface.
 
+There's also the topic of mocking for testing purposes. We don't want to run a local DynamoDB instance (such a thing exists) just to run tests. That's too heavy. Instead we can mock the database access interface for each model and uses mock data, too.
 
 
 #### Models
-This is going to be a bigger section than above, possibly the biggest in the documentation, but it's an important one and evolve a lot over time.
+This is going to be a bigger section than above, possibly the biggest in the documentation, but it's an important one and will evolve a lot over time.
 
 Keep in mind that at the time of writing, these models have been kept simple for `v1`. It's highly likely these models will change a lot over the course of development as feedback comes in from the public and other developers.
 
 Note: `Login` and `Profile` seem like the same thing, but it's considered best practice to keep them separated. This enables the user to change their password, username, email address, etc, all independently of their profile. It means they can also have two or more logins per profile, such as via a username/password combination or an API key. You can do other funky things with this separation too, like handing over an account to someone else, like a transfer, by simply transferring your `Profile` under their `Login` so that the user has two profiles to play with. **Not all of these features will be implemented, they're just examples.**
 
+Each model will have a database interface associated with it, also. See above.
+
 **Login**
 ```go
 type Login struct {
-	ID string
-	Username string
+	ID           string
+	OwnerID      string
+	Username     string
 	PasswordHash string
-	Enabled bool
-	Verified bool
+	Enabled      bool
+	Verified     bool
+}
+
+type LoginDBI interface {
+	GetByID(string) (Login, error)
+	GetByOwnerID(string) (Login, error)
+	GetByUsername(string) (Login, error)
+
+	Add(Login) error
+	Delete(string) error
+	Update(Login) error
 }
 ```
 
 **Profile**
 ```go
 type Profile struct {
-	ID                  string
-	Logins              []Login
-	RealName            string
-	Email               string
-	DOB                 time.Time
-	Friends             []Friend
-	WishLists           []WishList
-	InvitationsGiven    []Invitation
-	InvitationsReceived []Invitation
+	ID        string
+	LoginIDs  []string
+	RealName  string
+	Email     string
+	DOB       time.Time
+	Friends   []Friend
+	WishLists []WishList
+}
+
+type ProfileDBI interface {
+	GetByID(string) (Profile, error)
+	GetByRealName(string) (Profile, error)
+	GetByEmail(string) (Profile, error)
+
+	Add(Profile) error
+	Delete(string) error
+	Update(Profile) error
+
+	GetFriends(string) ([]Friend, error)
+	GetWishLists(string) ([]WishList, error)
 }
 ```
 
@@ -155,47 +178,84 @@ type Profile struct {
 ```go
 type WishList struct {
 	ID          string
+	OwnerID     string
 	Title       string
 	Description string
 	Active      bool
 	Private     bool
-	Items       []Item
-	Friends     []Fiend
+	Items       []WishListItem
+	Friends     []Friend
+}
+
+type WishListDBI interface {
+	GetByID(string) (WishList, error)
+	GetByOwnerID(string) (WishList, error)
+
+	Add(WishList) error
+	Delete(WishList) error
+	Update(WishList) error
+
+	GetItems(WishList) ([]WishListItem, error)
+	GetFriends(WishList) ([]Friend, error)
+
+	InviteFriends(string, []Friend) error
+	RemoveFriends(string, []Friend) error
 }
 ```
 
 **Item**
 ```go
-type Item struct {
+type WishListItem struct {
 	ID          string
+	OwnerID     string
 	ListID      string
 	Title       string
 	Description string
 	Cost        float32
+	Rating      uint
 	Bought      bool
 	BeingBought bool
 	Active      bool
+}
+
+type WishListItemDBI interface {
+	GetByID(string) (WishListItem, error)
+	GetByOwnerID(string) (WishListItem, error)
+	GetByListID(string) (WishListItem, error)
+
+	Add(WishListItem) error
+	Delete(string) error
+	Update(WishListItem) error
 }
 ```
 
 **Friend**
 ```go
+type FriendStatus uint
+
+const (
+	noresponse = FriendStatus(0)
+	accepted   = FriendStatus(1)
+	rejected   = FriendStatus(2)
+)
+
 type Friend struct {
 	ID        string
+	OwnerID   string
 	ProfileID string
-	Active    bool
+	Status    FriendStatus
 }
-```
 
-**Invitation**
-```go
-type Invitation struct {
-	ID            string
-	FromProfileID string
-	ToProfileID   string
-	Accepted      bool
-	Rejected      bool
+type FriendDBI interface {
+	GetByID(string) (Friend, error)
+	GetByOwnerID(string) (Friend, error)
+	GetByProfileID(string) (Friend, error)
+
+	Add(Friend) error
+	Delete(string) error
+	Update(Friend) error
 }
+
 ```
 
 ## Deployment
