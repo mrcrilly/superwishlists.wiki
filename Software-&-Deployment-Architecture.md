@@ -137,7 +137,7 @@ type Login struct {
 	Verified     bool
 }
 
-type LoginDBI interface {
+type DBI interface {
 	GetByID(string) (Login, error)
 	GetByOwnerID(string) (Login, error)
 	GetByUsername(string) (Login, error)
@@ -160,7 +160,7 @@ type Profile struct {
 	WishLists []WishList
 }
 
-type ProfileDBI interface {
+type DBI interface {
 	GetByID(string) (Profile, error)
 	GetByRealName(string) (Profile, error)
 	GetByEmail(string) (Profile, error)
@@ -187,7 +187,7 @@ type WishList struct {
 	Friends     []Friend
 }
 
-type WishListDBI interface {
+type DBI interface {
 	GetByID(string) (WishList, error)
 	GetByOwnerID(string) (WishList, error)
 
@@ -218,7 +218,7 @@ type WishListItem struct {
 	Active      bool
 }
 
-type WishListItemDBI interface {
+type DBI interface {
 	GetByID(string) (WishListItem, error)
 	GetByOwnerID(string) (WishListItem, error)
 	GetByListID(string) (WishListItem, error)
@@ -246,7 +246,7 @@ type Friend struct {
 	Status    FriendStatus
 }
 
-type FriendDBI interface {
+type DBI interface {
 	GetByID(string) (Friend, error)
 	GetByOwnerID(string) (Friend, error)
 	GetByProfileID(string) (Friend, error)
